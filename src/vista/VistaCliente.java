@@ -1,0 +1,55 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package vista;
+
+import controlador.ClienteRPC;
+import java.util.List;
+import java.util.Scanner;
+import modelo.Candidato;
+
+/**
+ *
+ * @author Daniel
+ */
+public class VistaCliente {
+    public static void main(String[] args) {
+        Scanner leer = new Scanner(System.in);
+        
+        ClienteRPC clienteRPC = new ClienteRPC();
+        clienteRPC.conectarAlServidor();
+        
+        
+        
+        System.out.println("Ingrese su usuario");
+        String user = leer.next();
+        
+        System.out.println("Ingrese su clave");
+        String password = leer.next();
+        
+        
+                
+        
+        if(clienteRPC.autenticar(user, password)){
+            System.out.println("Se realizo correctamente la autenticacion");
+            System.out.println("Ingrese el candidato por el cual desea votar");
+            String candidato = leer.nextLine();
+            
+            System.out.println("Lista de candidatos");
+        
+            List<Candidato> listaCandidatos = clienteRPC.consultarCandidatos();
+        
+            System.out.println(listaCandidatos);
+            
+            if(clienteRPC.votar(user, candidato)){
+                System.out.println("Se realizo el voto con exito");
+            }else{
+                System.out.println("No se pudo realizar la votacion");
+            }
+        }
+        
+        
+
+    }
+}
