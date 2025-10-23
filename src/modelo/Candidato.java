@@ -4,14 +4,18 @@
  */
 package modelo;
 
+import java.io.Serializable;
+
 /**
  *
  * @author Daniel
  */
-public class Candidato {
+public class Candidato implements Serializable{
+    
+    private static final long serialVersionUID = 1L;
+    
     private int id;
     private String nombre;
-    private String partido;
     private int votos;
     
     public Candidato(int id,String nombre,int votos){
@@ -37,13 +41,6 @@ public class Candidato {
         this.nombre = nombre;
     }
 
-    public String getPartido() {
-        return partido;
-    }
-
-    public void setPartido(String partido) {
-        this.partido = partido;
-    }
 
     public int getVotos() {
         return votos;
@@ -57,7 +54,7 @@ public class Candidato {
     
     @Override
     public String toString() {
-        return id + " - " + nombre + " (" + partido + ") - Votos: " + votos; 
+        return "id: "+ id + " - Nombre: " + nombre + " - Votos: " + votos + "\n"; 
     }
 
     

@@ -19,29 +19,35 @@ import modelo.Candidato;
  */
 public class ClienteRPC {
     private Socket socket;
+    private ObjectInputStream in;
+    private ObjectOutputStream out;
+    
     
     public void conectarAlServidor(){
         try{
             socket = new Socket("localhost", 1234);
             System.out.println("Conectado al servidor");
+            out = new ObjectOutputStream(socket.getOutputStream());
+            out.flush();
+            in = new ObjectInputStream(socket.getInputStream());
             
         }catch(IOException e){
             System.out.print("Error al conectar: "+e.getMessage());
         }   
     }
     
-    public boolean autenticar ( String id, String clave ){
-        try(DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            DataInputStream in = new DataInputStream(socket.getInputStream())){     
+    public boolean autenticar (String id, String clave ){
+        try{     
             
-           
-            
+            System.out.println("entra a metodo autenticar de cliente");
             //Realizar autenticacion
             out.writeInt(1);
             out.writeUTF(id);
             out.writeUTF(clave);
+            out.flush();
             
             boolean autenticado = in.readBoolean();
+            System.out.println("en cliente rpc: "+ autenticado);
             
             return autenticado;
              
@@ -55,12 +61,12 @@ public class ClienteRPC {
     }
  
     public boolean votar(String id,String candidato){
-        try(DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            DataInputStream in = new DataInputStream(socket.getInputStream())){     
+        try{     
             
             out.writeInt(2);
             out.writeUTF(id);
             out.writeUTF(candidato);
+            out.flush();
             
             boolean votacionExitosa = in.readBoolean();
             return votacionExitosa;
@@ -75,10 +81,10 @@ public class ClienteRPC {
         
     }
     public List<Candidato> consultarCandidatos(){
-        try(ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
-           ObjectInputStream in = new ObjectInputStream(socket.getInputStream())){ 
+        try{ 
             
             out.writeInt(3);
+            out.flush();
             List<Candidato> listaCandidatos = (List<Candidato>) in.readObject();
              
             return listaCandidatos;

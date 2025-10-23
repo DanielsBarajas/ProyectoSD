@@ -14,6 +14,10 @@ import modelo.Candidato;
  * @author Daniel
  */
 public class VistaCliente {
+    private static List<Candidato> listaCandidatos;
+    
+    
+    
     public static void main(String[] args) {
         Scanner leer = new Scanner(System.in);
         
@@ -23,26 +27,31 @@ public class VistaCliente {
         
         
         System.out.println("Ingrese su usuario");
-        String user = leer.next();
+        String user = leer.nextLine().trim();
         
         System.out.println("Ingrese su clave");
-        String password = leer.next();
+        String password = leer.nextLine().trim();
         
+        System.out.println("lectura completa de credenciales ");
+        System.out.println(user);
+        boolean ok = clienteRPC.autenticar(user, password);
         
-                
+        System.out.println(ok);
+
         
-        if(clienteRPC.autenticar(user, password)){
+        if(ok){
             System.out.println("Se realizo correctamente la autenticacion");
+            
+            System.out.println("Lista de candidatos");
+            listaCandidatos = clienteRPC.consultarCandidatos();
+            System.out.println(listaCandidatos);
+            
             System.out.println("Ingrese el candidato por el cual desea votar");
             String candidato = leer.nextLine();
             
-            System.out.println("Lista de candidatos");
+            boolean okVoto = clienteRPC.votar(user, candidato);
         
-            List<Candidato> listaCandidatos = clienteRPC.consultarCandidatos();
-        
-            System.out.println(listaCandidatos);
-            
-            if(clienteRPC.votar(user, candidato)){
+            if(okVoto){
                 System.out.println("Se realizo el voto con exito");
             }else{
                 System.out.println("No se pudo realizar la votacion");

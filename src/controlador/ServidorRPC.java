@@ -6,6 +6,7 @@ package controlador;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutput;
@@ -27,11 +28,16 @@ public class ServidorRPC {
     
     public void iniciarServidor(){
         try{
+            
+            modeloRpc = new ModeloRPC();
+            
+            
             serverSocket = new ServerSocket(1234);
             System.out.println("Servidor iniciado en el puerto 1234...");
             cliente = serverSocket.accept();
             System.out.println("Cliente conectado");
             manejarCliente(cliente);
+            
         }catch(IOException e){
             System.out.println("Error: " + e.getMessage());
         }finally{
@@ -40,47 +46,57 @@ public class ServidorRPC {
     }
     
     public void manejarCliente(Socket cliente){
-        try(ObjectInputStream in = new ObjectInputStream(cliente.getInputStream());
-            ObjectOutputStream out = new ObjectOutputStream(
-                    cliente.getOutputStream())){
+        try(ObjectOutputStream out = new ObjectOutputStream(cliente.getOutputStream());
+                ObjectInputStream in = new ObjectInputStream(cliente.getInputStream())){
             
-            modeloRpc = new ModeloRPC();
-            
-            
-            int operacion = in.readInt();
-            
-            
-            
-            switch (operacion) {
-                case 1:
-                    String id = in.readUTF();
-                    String clave = in.readUTF();
+            out.flush();
+            while(true){
+                int operacion;
                 
-                    boolean autentificado = modeloRpc.autenticarVotante(id, clave);
-                    out.writeBoolean(autentificado);
+                    
+                try{
+                    operacion = in.readInt();
+                    System.out.println("entro al servidor la op");
+                    
+                } catch(EOFException e){
+                    System.out.println("Cliente desconectado");
                     break;
-                case 2:
-                    String id2 = in.readUTF();
-                    String candidato = in.readUTF();
-                
-                    boolean votoRegistrado = modeloRpc.realizarVoto(id2, candidato);
-                    out.writeBoolean(votoRegistrado);
-                    break;
-                case 3:
-                    List<Candidato> listaCandidatos = modeloRpc.ListarCandidatos();
-                    out.writeObject(listaCandidatos);
-                    break;    
-              
-                default:
-                    throw new AssertionError();
+                }
+
+                switch (operacion) {
+                    case 1:
+                        String id = in.readUTF();
+                        String clave = in.readUTF();
+
+
+                        boolean autentificado = modeloRpc.autenticarVotante(id, clave);
+                        System.out.println("en servidor rpc: "+ autentificado);
+                         
+                        out.writeBoolean(autentificado);
+                        out.flush();
+                        break;
+                    case 2:
+                        String idv = in.readUTF();
+                        String candidato = in.readUTF();
+
+                        boolean votoRegistrado = modeloRpc.realizarVoto(idv, candidato);
+                        out.writeBoolean(votoRegistrado);
+                        out.flush();
+                        
+                        break;
+                    case 3:
+                        List<Candidato> listaCandidatos = modeloRpc.ListarCandidatos();
+                        out.writeObject(listaCandidatos);
+                        out.flush();
+                        break;    
+
+                    default:
+                        throw new AssertionError();
+                }
             }
-            if(operacion == 1){
-                
-                
-                
-            }else if(operacion == 2){
-                
-            }
+            
+            
+            
            
             
                   
