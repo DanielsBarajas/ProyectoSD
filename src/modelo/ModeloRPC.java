@@ -23,16 +23,17 @@ public class ModeloRPC {
         conexion = conexionBD.conectar();
     }
     
-    public boolean autenticarVotante(String id, String clave) {
+    public boolean autenticarVotante(String cedula, String clave) {
         try {
             System.out.println("entro a try de modelo");
-            System.out.println(id +" "+ clave);
+            System.out.println(cedula +" "+ clave);
             System.out.println("¿Conexión abierta?: " + (conexion != null && !conexion.isClosed()));
 
             
-            String sql = "SELECT * FROM votante WHERE id=? AND clave=?";
+            String sql = "SELECT * FROM votante WHERE cedula = ? AND clave = ?";
             PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setInt(1, Integer.parseInt(id));
+            
+            ps.setString(1, cedula);
             ps.setString(2, clave);
             ResultSet rs = ps.executeQuery();
             
@@ -41,6 +42,20 @@ public class ModeloRPC {
             return rs.next();
         } catch (SQLException e) {
             System.out.println("Error en autenticación: " + e.getMessage());
+            return false;
+        }
+    }
+    public boolean existeCedula(String cedula) {
+        try {
+            String sql = "SELECT 1 FROM votante WHERE cedula = ?";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setString(1, cedula);
+            ResultSet rs = ps.executeQuery();
+
+            return rs.next(); // Cedula encontrada
+
+        } catch (SQLException e) {
+            System.out.println("Error al verificar cédula: " + e.getMessage());
             return false;
         }
     }
@@ -68,6 +83,12 @@ public class ModeloRPC {
                     PreparedStatement psActualizar = conexion.prepareStatement("UPDATE votante SET ha_votado = TRUE WHERE id=?");
                     psActualizar.setInt(1, Integer.parseInt(id));
                     psActualizar.executeUpdate();
+                    
+                    //Aumentar el atributo de votos de candidatos
+                    PreparedStatement psActualizarCont = conexion.prepareStatement("UPDATE candidato SET votos = votos + 1 WHERE id = ?");
+                    psActualizarCont.setInt(1,Integer.parseInt(candidato));
+                    psActualizarCont.executeUpdate();
+                    
                     return true;
                 }else{
                     System.out.println("El votante ya realizo su voto");

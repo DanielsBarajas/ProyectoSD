@@ -26,15 +26,22 @@ public class VistaCliente {
         
         
         
-        System.out.println("Ingrese su usuario");
-        String user = leer.nextLine().trim();
+        System.out.println("Ingrese su cedula");
+        String cedula = leer.nextLine().trim();
+        
+        boolean existeCedula = clienteRPC.verificarCedula(cedula);
+        
+        if(!existeCedula){
+            System.out.println("No existe un votante con esa cedula");
+            return;
+        }
         
         System.out.println("Ingrese su clave");
         String password = leer.nextLine().trim();
         
         System.out.println("lectura completa de credenciales ");
-        System.out.println(user);
-        boolean ok = clienteRPC.autenticar(user, password);
+        System.out.println(cedula);
+        boolean ok = clienteRPC.autenticar(cedula, password);
         
         System.out.println(ok);
 
@@ -44,12 +51,14 @@ public class VistaCliente {
             
             System.out.println("Lista de candidatos");
             listaCandidatos = clienteRPC.consultarCandidatos();
+            
+            //PENDIENTE SOLO MOSTAR NOMBRE NO VOTOS
             System.out.println(listaCandidatos);
             
             System.out.println("Ingrese el candidato por el cual desea votar");
             String candidato = leer.nextLine();
             
-            boolean okVoto = clienteRPC.votar(user, candidato);
+            boolean okVoto = clienteRPC.votar(cedula, candidato);
         
             if(okVoto){
                 System.out.println("Se realizo el voto con exito");

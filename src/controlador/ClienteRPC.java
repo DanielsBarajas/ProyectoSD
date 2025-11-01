@@ -59,6 +59,20 @@ public class ClienteRPC {
 //            cerrarConexion();
 //        }
     }
+    public boolean verificarCedula(String cedula) {
+        try {
+            out.writeInt(4); 
+            out.writeUTF(cedula);
+            out.flush();
+
+            return in.readBoolean();
+
+        } catch (IOException e) {
+            System.out.println("Error en verificarCédula: " + e.getMessage());
+            return false;
+        }
+    }
+
  
     public boolean votar(String id,String candidato){
         try{     
@@ -109,6 +123,5 @@ public class ClienteRPC {
             System.out.println("Error al cerrar la conexion: " +e.getMessage());
         }
     }
-    
-    
+
 }
